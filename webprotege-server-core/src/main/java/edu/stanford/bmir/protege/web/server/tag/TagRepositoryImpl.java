@@ -117,6 +117,11 @@ public class TagRepositoryImpl implements TagRepository, Repository {
                             upsert()
                     ))
                     .collect(toList());
+            // MongoDB rejects an empty bulk write. A project without tags
+            // has nothing to save; setProjectTags() deleted the old ones.
+            if (updates.isEmpty()) {
+                return;
+            }
             BulkWriteResult bulkWriteResult = getCollection().bulkWrite(updates);
         } finally {
             writeLock.unlock();

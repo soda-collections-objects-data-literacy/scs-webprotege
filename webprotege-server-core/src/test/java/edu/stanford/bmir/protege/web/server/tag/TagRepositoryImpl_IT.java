@@ -19,6 +19,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -116,6 +117,12 @@ public class TagRepositoryImpl_IT {
     public void shouldSaveTags() {
         repository.saveTags(Arrays.asList(tag, tag2));
         assertThat(getTagsCollectionSize(), is(2L));
+    }
+
+    @Test
+    public void shouldAcceptAnEmptyListOfTags() {
+        repository.saveTags(Collections.emptyList());
+        assertThat(getTagsCollectionSize(), is(1L));
     }
 
     @Test
