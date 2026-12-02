@@ -43,6 +43,7 @@ public class WebProtegeCli {
     public static WebProtegeCli create() {
         return new WebProtegeCli(asList(
                 new CreateAdminAccountCmd(),
+                new CreateServiceAccountCmd(),
                 new RebuildPermissionsCmd(),
                 new GenerateApiKeyCmd(),
                 new SetPermissionsCmd()

@@ -83,6 +83,19 @@ To run WebProtégé using Docker containers:
    1. Define the `System notification email address` and `application host URL`
    2. Enable `User creation`, `Project creation` and `Project import`
 
+#### Service account for the project API (no terminal needed)
+
+A service such as the SCS Manager creates projects through the API with a key. The key's user needs the application role `ProjectCreator`; `create-admin-account` only gives `SystemAdmin`, which cannot create projects.
+
+```bash
+# Creates the account (random password nobody knows) or adds missing roles to it; safe to repeat.
+docker exec webprotege--webprotege--app java -jar /webprotege-cli.jar create-service-account --user scs-manager
+# Prints only the key; fails with exit code 3 if the user does not exist.
+docker exec webprotege--webprotege--app java -jar /webprotege-cli.jar generate-api-key --user scs-manager --purpose "SCS Manager" --quiet
+```
+
+`--role <role>` (repeatable) sets other application roles, e.g. `--role ProjectCreator --role SystemAdmin`. The roles are stored with their permissions, so `rebuild-permissions` is not needed. Without arguments, `generate-api-key` asks on the terminal as before.
+
 To stop WebProtégé and MongoDB:
 
    ```bash

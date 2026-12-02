@@ -44,7 +44,7 @@ import static edu.stanford.bmir.protege.web.server.cmdline.WebProtegeCli.getMong
  */
 public class SetupTools {
 
-    private static final String DB_NAME = "webprotege";
+    static final String DB_NAME = "webprotege";
 
     @Nonnull
     private final UserRecordRepository userRecordRepository;
@@ -81,17 +81,24 @@ public class SetupTools {
     private void createAdministratorAccount(@Nonnull String userName,
                                             @Nonnull String emailAddress,
                                             @Nonnull String password) {
+        userRecordRepository.save(newUserRecord(userName, emailAddress, password));
+    }
+
+    /** A user record with a salted digest of the given password. */
+    static UserRecord newUserRecord(@Nonnull String userName,
+                                    @Nonnull String emailAddress,
+                                    @Nonnull String password) {
         Salt salt = getFreshSalt();
         PasswordDigestAlgorithm digestAlgorithm = new PasswordDigestAlgorithm(new Md5DigestAlgorithmProvider());
         SaltedPasswordDigest digest = digestAlgorithm.getDigestOfSaltedPassword(password, salt);
-        userRecordRepository.save(new UserRecord(
+        return new UserRecord(
                 UserId.getUserId(userName),
                 userName,
                 emailAddress,
                 "",
                 salt,
                 digest
-        ));
+        );
     }
 
     static Salt getFreshSalt() {
@@ -131,7 +138,7 @@ public class SetupTools {
     }
 
 
-    private static Morphia getMorphia() {
+    static Morphia getMorphia() {
         return new MorphiaProvider(
                 new UserIdConverter(),
                 new OWLEntityConverter(new OWLDataFactoryImpl()),
